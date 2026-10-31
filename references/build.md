@@ -32,7 +32,7 @@ command cp -f /path/to/bgm.m4a "videos/<slug>/assets/bgm.m4a"   # the campaign B
 
 ## 2. Architecture
 
-- `index.html` is the single root composition: `data-composition-id="main"`, `data-duration="161"`, 1920×1080.
+- `index.html` is the single root composition: `data-composition-id="main"`, `data-duration="161"`, 1920×1080. `main.js` reads the length from `#root`, so on a song (`song.md` §5) only the `data-duration` values change, and `<audio id="bgm">` points at `assets/bgm.wav` without the automation.
   - Layers in order: `#bg` (sky canvas), `#scenes`, `#bloom`, `#narr-layer`, `#vignette`, `#grain`, `#fade`.
   - An `<audio>` holds the BGM (`data-volume="0.62"`; the track is a brickwalled master, see `sound.md` §5) with a volume automation that fades from 158.2s to 161s, and a second `<audio id="sfx">` holds the effects stem. The root carries a `truepeak` master ceiling at −1.5 dBTP.
   - An inline script builds the timeline and registers it: `window.__timelines["main"] = tl`. The registration must be inline, or lint fails.
@@ -63,9 +63,9 @@ command cp -f /path/to/bgm.m4a "videos/<slug>/assets/bgm.m4a"   # the campaign B
 | `VZ.pulse(tl, ring, t, n, r0, r1, period, peak)` | A ring that swells n times, driven by a proxy. |
 | `VZ.seal(parent, x, y, size, ch)` | Cinnabar seal stamp. |
 | `VZ.paintSky(canvas, seed, opt)` | Static night sky. |
-| `VZ.narrate(tl, layer, NARRATION)` | Narration with keyword glow and group exits. A group's `in: 0.35` makes it hit its beat (`expo.out`); the default is a 0.9 s blur-in. |
+| `VZ.narrate(tl, layer, NARRATION)` | Narration with keyword glow and group exits. A group's `in: 0.35` makes it hit its beat (`expo.out`); the default is a 0.9 s blur-in; `fade` sets the exit. `size: "hook"` is 72 px. A line with `parts: [{text, at}]` stamps in word by word; a line with `sing` fills in as it is sung (karaoke, `song.md` §6). |
 | `VZ.xfade(tl, a, b, T, {d, blur})` | Blur crossfade between scene elements, centred on T. Put T on a downbeat: `VZ.G.bar(n)`. |
-| `VZ.G` | The BGM grid (`beat.md`): `bar(n)` downbeats every 4.251 s, `beat(n)` every 1.063 s, `half(n)`, `e8(n)` every 0.531 s, all from 0.092 s; `beats(n)` a duration; `snap(t, "bar" \| "half" \| "beat" \| "e8")`. Write scene times with these, not decimals. |
+| `VZ.G` | The beat grid (`beat.md`): `bar(n)` downbeats every 4.251 s, `beat(n)` every 1.063 s, `half(n)`, `e8(n)` every 0.531 s, all from 0.092 s; `beats(n)` a duration; `snap(t, "bar" \| "half" \| "beat" \| "e8")`; `S` the sections. With a song's beats in `js/beats.js`, the same calls read those. Write scene times with these, not decimals. |
 | `VZ.P.*` (silhouettes.js) | Silhouette primitives. Signatures are mostly `(g, x, base, size, …)` in scenery units. Animals are `(g, x, base, length)`; flying birds and cranes return groups to move. `VZ.P.tint(g, color)` recolors a whole primitive for light-drawn scenes. |
 | `VZ.K.*` (kit.js) | Canvas scenes: `K.scene`, `K.drive`, `K.cam`, easings `K.io/out/lin/win`, `K.hash`, `K.glow`, `K.hot`, `K.brass`, `K.text`, `K.stars`, `K.strings`. See `motion.md` §6. |
 

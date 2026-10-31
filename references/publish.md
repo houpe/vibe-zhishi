@@ -134,7 +134,7 @@ Use calm, adult and poetic wording, with no hype and no emoji. Facts in the capt
 
 **Re-posting a reworked episode.** 抖音 cannot swap the file of a published post. Set the old post to private before posting the new cut, so two near-identical films do not split the same audience. The new cut counts as a new campaign entry before the deadline.
 
-**Reminder for 抖音, 快手 and 视频号:** upload the `_sfx-only` film, keep 原声 **on** (it carries only the effects), and add the campaign BGM from the platform's music library from 0s. B站, 小红书 and YouTube get the full mix. Credit the CC BY sounds from `assets/sfx/CREDITS.md` in the B站 and 小红书 copy.
+**Reminder for 抖音, 快手 and 视频号:** upload the `_sfx-only` film, keep 原声 **on** (it carries only the effects), and add the campaign BGM from the platform's music library from 0s. B站, 小红书 and YouTube get the full mix. **A song made for the episode** (`song.md` §8) isn't in any library: every platform gets the full mix, 原声 on, and a Suno Free-plan song is not for commercial use. Credit the CC BY sounds from `assets/sfx/CREDITS.md` in the B站 and 小红书 copy.
 
 ## 5. Credits and sources
 
@@ -148,5 +148,5 @@ Use calm, adult and poetic wording, with no hype and no emoji. Facts in the capt
 - [ ] Six covers looked at, with the subject and title uncut in each; no WARN left on the 3:4
 - [ ] `covers/_grid.jpg` read: at grid size the title reads and the subject is recognisable; in the squint the new cover pulls the eye
 - [ ] `发布文案.md` with title, body and tags for every platform, plus the cover-to-platform table
-- [ ] Both films (full mix, SFX-only) measured; the BGM reminder for 抖音, 快手 and 视频号 names the SFX-only file
+- [ ] Both films (full mix, SFX-only) measured; the BGM reminder for 抖音, 快手 and 视频号 names the SFX-only file (on a song: the full mix everywhere)
 - [ ] Credits for a borrowed topic, sources list and pinned comment

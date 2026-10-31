@@ -70,6 +70,7 @@ Density follows the music: in main A and main B a change every half-bar to beat;
 - **Handoffs** in `main.js`: `VZ.xfade(tl, a, b, VZ.G.bar(n), {d: 1.0})` centres the crossfade on the downbeat.
 - **Narration**: write it, then `python3 scripts/beat_grid.py narration js/narration.js --write`. It snaps each `t` to the nearest downbeat or half-bar when close, else to the nearest beat, moves each `at` with it, keeps each group's length and the 0.2 s gap, and writes `js/narration.snapped.js` next to it. Run `check_narration.py` on that file, read the changes, then replace `narration.js`. On 傅里叶 it took 7 of 36 groups on the grid to 36 of 36 with no new errors.
 - **Cue sheet**: `make_cues.py` uses the same constants (E8 = 0.53142, B0 = 0.092), so a hit computed from the scene's own easing lands where the picture does.
+- **Another track or a song** (`song.md`): `scripts/song_map.py` writes the beats measured in it to `js/beats.js`, loaded before `lib.js`, and the same calls read them: `bar(0)` is the first downbeat, `beat(-1)` a pickup before it, `VZ.G.S.chorus` a section named after the lyric tag. Sung lines follow the singing, so `beat_grid.py narration` has nothing to snap there.
 
 ## 5. How a change lands on a beat
 
@@ -93,4 +94,5 @@ The tutorial's other half of 卡点: the hot films carry instrument sounds on th
 
 - `python3 scripts/beat_grid.py narration js/narration.js`: all groups on the grid.
 - After a render: `uv run --with numpy python scripts/beat_grid.py video renders/<film>.mp4`. Targets: ≥ 25% of the 40 biggest changes on a downbeat and ≥ 35% on the half-bar (above the best reference hit). It lists the biggest changes that are off the grid, with the nearest beat, so the fix is a one-line change.
+- On a song, add `--beatmap assets/beatmap.json` to `grid`, `snap` and `video`. Our four song films: 68–82% of the biggest changes on the beat, 30–35% on the bar; target ≥ 60% and ≥ 30%.
 - Put both numbers in the review (`review.md`, 节奏).

@@ -3,9 +3,10 @@
 window.VZ_BUILD = function () {
   const tl = gsap.timeline({ paused: true });
   const $ = id => document.getElementById(id);
+  const LEN = +$("root").dataset.duration;   // the film's length: data-duration on #root in index.html
 
   VZ.paintSky($("sky"), 2026, { count: 700 });
-  tl.fromTo($("bg"), { y: 0 }, { y: -18, duration: 161, ease: "none" }, 0);
+  tl.fromTo($("bg"), { y: 0 }, { y: -18, duration: LEN, ease: "none" }, 0);
 
   const built = {};
   window.SCENES.forEach(sc => { built[sc.id] = sc.build(tl, $("scenes")); });
@@ -28,12 +29,12 @@ window.VZ_BUILD = function () {
   // living grain: the noise tile jumps 12 times a second, seeded
   const grain = $("grain"), g = { t: 0 };
   const hash = n => { n = (n * 374761393) ^ (n >> 13); n = Math.imul(n, 1274126177); return ((n ^ (n >> 16)) & 0x7fffffff) / 0x7fffffff; };
-  tl.fromTo(g, { t: 0 }, { t: 161, duration: 161, ease: "none", onUpdate: () => {
+  tl.fromTo(g, { t: 0 }, { t: LEN, duration: LEN, ease: "none", onUpdate: () => {
     const k = Math.floor(g.t * 12);
     grain.style.transform = `translate(${Math.floor(hash(k) * 256)}px, ${Math.floor(hash(k + 7919) * 256)}px)`;
   } }, 0);
 
   // the very end: a slow fade to black
-  tl.fromTo($("fade"), { opacity: 0 }, { opacity: 1, duration: 1.0, ease: "power1.in" }, 160.0);
+  tl.fromTo($("fade"), { opacity: 0 }, { opacity: 1, duration: 1.0, ease: "power1.in" }, LEN - 1);
   return tl;
 };

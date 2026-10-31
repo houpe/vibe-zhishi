@@ -75,6 +75,8 @@ Nobody here listens before the user does, so levels are set by numbers and the u
 | `renders/<slug>_<date>.mp4` | BGM + stem, mastered | B站, 小红书, YouTube, 西瓜 |
 | `renders/<slug>_<date>_sfx-only.mp4` | the stem alone (no BGM) | 抖音, 快手, 视频号: keep 原声 **on**, add the library BGM from 0 s |
 
+On a song made for the episode (`song.md` §8) there is nothing to pick from a library: the full mix goes up everywhere with 原声 on, and the SFX-only film is a spare. The stem under a song stays light: only what the picture does, and the song's quiet moments left alone (`song.md` §7).
+
 The second file is a remux, not a second render: `ffmpeg -i full.mp4 -i assets/sfx-mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest out.mp4`. Tell the user which file goes where in `publish/发布文案.md`.
 
 ## 7. Checklist

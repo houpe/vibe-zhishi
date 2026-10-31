@@ -2,14 +2,16 @@
 name: vibe-zhishi
 description: >
   End-to-end production of "Vibe知识大赏"-style Douyin knowledge videos. The format has no
-  voiceover: on-screen text is the narration, set to the shared campaign BGM, 16:9, about 161s.
-  Covers topic selection, fact-checking, script, three visual directions, a 17-second hook pilot,
-  the full HyperFrames build on the BGM's beat grid (卡点), QA, and a publish kit with covers and
-  copy for every platform.
+  voiceover: on-screen text is the narration, set to the shared campaign BGM, 16:9, about 161s,
+  or to a song made for the episode (usually with Suno) with its lyrics as karaoke subtitles.
+  Covers topic selection, fact-checking, script or lyrics, three visual directions, a 17-second
+  hook pilot, the full HyperFrames build on the music's beat grid (卡点), QA, and a publish kit
+  with covers and copy for every platform.
   Use this whenever the user wants a new episode or a 知识视频. Also use it when they bring a 选题
-  (an infographic, a post caption, a single topic word), ask for topic ideas, want to revise an
-  episode under videos/, or ask why their videos get little traffic (流量不行), how to improve the
-  opening hook (开头/钩子/前三秒), 卡点 or BGM rhythm, or the covers (封面).
+  (an infographic, a post caption, a single topic word), ask for topic ideas, want a song or rap
+  about a topic (Suno, 说唱, 歌词, 先出歌再做视频), bring a song to build a film on, want to revise
+  an episode under videos/, or ask why their videos get little traffic (流量不行), how to improve
+  the opening hook (开头/钩子/前三秒), 卡点 or BGM rhythm, or the covers (封面).
   It applies whenever they mention Vibe知识大赏 or the genre's benchmark creators (叁号暗房, 比特新语),
   even if they don't name this skill.
 ---
@@ -30,7 +32,7 @@ The production stack is **HyperFrames** (HTML + GSAP, deterministic, rendered fr
 
 - 1920×1080, 30fps, about 161s. On-screen Chinese text is the narration; there is no voiceover.
 - Sound: the campaign BGM plus a sound-effects stem (since 2026-10-22): ambience for each world and exact sounds on what the picture does, measured and placed under the music. Method in `references/sound.md`.
-- Music: the campaign BGM, used from 0s: 《We Never (Remix)》（若如初见）by Hi Noise / 秋成, which viewers call 「开智小曲」. It is not bundled with this skill: put a copy you are licensed to use at `videos/<slug>/assets/bgm.m4a`. On 2026-10-25 the biggest low-follower hits were measured against this file in the browser: both 「抖腿」 films and 《话术博弈》 match it with no offset (envelope r 0.51–0.64; beat period 1.06 s). One 1.3万 relationship film used another song. A second track, used for the first time in 《平台期》 (2026-10-25) because 开智小曲 had worn thin: 《虚无主义 荒诞主义》, about 85 BPM, F# minor, 230 s, first big lift at 70.8 s. It is not metronome-steady, so that episode times itself to beats measured from the track (`videos/plateau/assets/beatmap.json` → `js/beats.js`, and a `VZ.G` that reads them); copy both when reusing the track. Its library name was still unknown at the time. A third track, the author's own 《意义未定义》 (a 130 BPM philosophy rap whose own intro runs 39 s), was cut in at 35.311 s, so frame 0 lands on an 808 hit and the rap drops on bar 2 (`videos/meaning`). That is the fix for any long intro: start the film one or two bars before the first drop, never on the intro, and tell the user the start offset to set in the platform's music picker. It is rock steady — a beat every 1.0628 s, a bar (the 重拍 on its first beat) every 4.2514 s, from 0.092 s — and every section change is on a downbeat. That grid is the skeleton of every script:
+- Music: the campaign BGM, used from 0s: 《We Never (Remix)》（若如初见）by Hi Noise / 秋成, which viewers call 「开智小曲」. It is not bundled with this skill: put a copy you are licensed to use at `videos/<slug>/assets/bgm.m4a`. On 2026-10-25 the biggest low-follower hits were measured against this file in the browser: both 「抖腿」 films and 《话术博弈》 match it with no offset (envelope r 0.51–0.64; beat period 1.06 s). One 1.3万 relationship film used another song. It is rock steady — a beat every 1.0628 s, a bar (the 重拍 on its first beat) every 4.2514 s, from 0.092 s — and every section change is on a downbeat. That grid is the skeleton of every script:
   - 0.09–17.10 (bars 0–3): intro → the hook, one bar per hook line (`references/hook.md`)
   - 17.10 (bar 4): lift → the title
   - 17.10–76.62: main section
@@ -39,6 +41,7 @@ The production stack is **HyperFrames** (HTML + GSAP, deterministic, rendered fr
   - 93.62–157.39: second main section
   - 157.39 (bar 37): the music stops → end card
   - `scripts/beat_grid.py grid` prints every bar; `references/beat.md` says what goes on which beat; the loudness map is in `references/format-dna.md`.
+- Other music, and **song mode** (`references/song.md`). When 开智小曲 has worn thin, or the episode is a song (four of our first eleven are), the film times itself to beats measured in the track: `scripts/song_map.py` writes them to `js/beats.js`, the same `VZ.G` calls read them, and `beat_grid.py --beatmap` scores against them. 《平台期》 used 《虚无主义 荒诞主义》 (about 85 BPM, F# minor, not metronome-steady; its library name was still unknown). In song mode the sung lyrics are the narration, filling in as they are sung (karaoke), the length is the song's, and the full mix goes up everywhere. Never start on an intro: start one beat before the first sung word, or one or two bars before the first drop (《意义》 cut a 39 s intro by starting its song at 35.311 s), and tell the user the start offset if the platform's music picker needs it.
 - Don't burn in an account name; Douyin shows it. When publishing on 抖音, 快手 and 视频号, the user uploads the SFX-only film with 原声 on and picks the same BGM in the platform's music library from 0 s (`references/sound.md` §6).
 - The user reviews in HyperFrames Studio. Hand over a preview link; render when asked (with `scripts/render.sh`, FrameVelo; `references/build.md` §7), and deliver two films: the full mix and an SFX-only version for the platforms that add the BGM themselves (`references/sound.md` §6).
 
@@ -62,6 +65,8 @@ Every gate is a short stop for the user's choice. They exist because rework is e
    - Grab clean frames with `scripts/clean_frame.sh` and generate every platform's cover with `scripts/make_covers.py`. Design the 3:4 first (the profile grid): a heavy 2–4 字 title across ≥ 75% of the width, a hook line that is a question or a claim that sounds wrong with one word in orange, one bright subject. Read `covers/_grid.jpg` (`publish.md` §3).
    - Write `publish/发布文案.md`: title, body and tags for 抖音, 快手, 视频号, 小红书, B站 and YouTube, in the user's caption voice, with sources and credits.
 
+**In song mode** (`references/song.md`), steps 2–3 become: research → lyrics and the Suno prompt (Gate S1: the user approves them before credits are spent) → generate two takes and let the user pick one (Gate S2) → map the song with `scripts/song_map.py` (beats, the cut, the length, the lyric timing), whose karaoke draft becomes `js/narration.js`. Steps 4–9 are the same, timed to the song's beats.
+
 When the user delegates ("按你的想法来", "直接做"), you may skip Gate B. Still stop at Gate C unless they explicitly say to finish without stopping. Show the hook first, then build on.
 
 ## What makes it stunning (read `references/visual.md` before designing anything)
@@ -80,6 +85,7 @@ When the user delegates ("按你的想法来", "直接做"), you may skip Gate B
 - 句号 is normal in this genre; the reference videos use it on 25–68% of lines. Keep 破折号 rare (≤3 per film). Use 分号 only inside a parallel pair.
 - Hooks speak to "你": a life moment, or a question the viewer instantly answers in their head. The first line carries the film's contrarian point (「你以为……」 → 「但它从来不是」), not a mood or a hypothetical: DOU+ graded our first two episodes C 级 for exactly that (`hook.md` §6). Eight proven shapes are in `references/hook.md` §3; no date, name or term before the concept word.
 - Put the twist on the 93.62 s downbeat (the lift), and source it.
+- In song mode the lyrics are the narration: their rules (claim first, cold, homophones for 多音字, the section shape) are in `references/song.md` §3.
 - End on a short parallel 金句. Optionally add a dedication "致每一个，……的人。", which is the series sign-off. Then a comment prompt on the end card that anyone can answer with a number or a word (「你在第几层？评论区，打一个数字。」), with the last frame left lit. No self-help "明天做一件小事" endings on philosophy topics.
 
 ## Non-negotiables
@@ -108,10 +114,12 @@ Paths are relative to this skill's directory, which is `.claude/skills/vibe-zhis
 | `references/sound.md` | The sound pass: rules, what gets a sound, sourcing (Openverse, the foley library), the cue sheet and stem, measured levels, the two delivered films |
 | `references/visual.md` | The stunning-and-intuitive principles with examples, technique catalog, three-directions gate, palettes, typography, bans |
 | `references/build.md` | Project scaffold, starter API, scene pattern, camera, determinism and SVG pitfalls, QA loop, preview |
-| `assets/starter/` | Starter files to copy into a new project: index.html, js/lib.js (incl. `VZ.G`, the beat grid), js/silhouettes.js, js/kit.js (canvas scenes, camera, red-hot lines, strings), js/look.js (halation, plates, shafts, bokeh, figures, the manuscript page, moonlit water, the loupe, material bands, brass rules, cutaways, wipes), sample scenes, fonts |
+| `references/song.md` | Song mode: what changes, topics that sing, lyrics and the Suno prompt, picking a take, mapping the song (cut, length, beats, lyric timing), karaoke subtitles, sound and score, publishing |
+| `assets/starter/` | Starter files to copy into a new project: index.html, js/beats.js (empty: the campaign grid; a song's measured beats in song mode), js/lib.js (incl. `VZ.G`, the beat grid, and `VZ.narrate` with karaoke `sing` and word-by-word `parts`), js/silhouettes.js, js/kit.js (canvas scenes, camera, red-hot lines, strings), js/look.js (halation, plates, shafts, bokeh, figures, the manuscript page, moonlit water, the loupe, material bands, brass rules, cutaways, wipes), sample scenes, fonts |
 | `scripts/bgm_map.py` | Measure any music file's energy map (`python3 scripts/bgm_map.py song.m4a`) |
-| `scripts/check_narration.py` | Lint narration.js: line length, reading speed, overlaps, dash count |
-| `scripts/beat_grid.py` | The BGM grid: `grid` (every bar), `snap 17,94.1`, `narration js/narration.js [--write]` (each group against the grid; writes a snapped copy), `video render.mp4` (the 卡点 score of a render, with the biggest changes off the grid; needs `uv run --with numpy`) |
+| `scripts/check_narration.py` | Lint narration.js: line length, reading speed, overlaps, dash count; for sung lines, whether they fit and whether their karaoke times match and finish before they fade |
+| `scripts/song_map.py` | Song mode: Suno's saved `audio-analysis` and `audio-lyrics-alignment` (or `--measure` on any song file) → `assets/beatmap.json`, `js/beats.js`, `content/lyric_timing.json`, a karaoke draft `js/narration.song.js`, the cut song `assets/bgm.wav`; checks the file against the beat map; `--clicks` writes a click track to check by ear |
+| `scripts/beat_grid.py` | The BGM grid: `grid` (every bar), `snap 17,94.1`, `narration js/narration.js [--write]` (each group against the grid; writes a snapped copy), `video render.mp4` (the 卡点 score of a render, with the biggest changes off the grid; needs `uv run --with numpy`); `--beatmap assets/beatmap.json` puts grid, snap and video on a song's measured beats |
 | `scripts/hook_strip.sh` | Six frames of the first 8.6 s in a row, stacked with a reference hit, for Gate C (`hook_strip.sh out.jpg film.mp4 参考/hit.mp4`) |
 | `scripts/fetch_classic.py` | Fetch Chinese classics from Wikisource for word-for-word quote checks (ctext blocks bots) |
 | `scripts/render.sh` | Render an episode with a local FrameVelo checkout, found through `FRAMEVELO_DIR` (GPU capture, hardware encoder; 1.6–4× faster than `hyperframes render`; without one, use `npx hyperframes render`): `render.sh videos/<slug>` → `renders/<slug>_<date>.mp4`; `--frames`, `--start`, `--duration`, `--quality draft` for slices (`_part`); every FrameVelo option passes through; the result JSON is kept next to the MP4 |

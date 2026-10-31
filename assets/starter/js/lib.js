@@ -8,6 +8,7 @@
   VZ.C = {
     bg: "#06070C", raise: "#0E1018", fg: "#ECE5D6", dim: "#9C9A93", note: "#85837C",
     accent: "#E8C277", accentHot: "#FFF1CC", cool: "#BFD6D9", warm: "#8A6B48", ember: "#B5432A", seal: "#C23B2A", grey: "#8D9196",
+    sung: "#F2B49A",   // karaoke: a sung character turns this colour (a sung keyword turns accent); fg must match .narr .ln in index.html
   };
 
   VZ.rng = function (seed) {
@@ -23,17 +24,44 @@
     return "#" + [(n >> 16) & 255, (n >> 8) & 255, n & 255]
       .map(v => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, "0")).join("");
   };
-  /* The campaign BGM's grid (references/beat.md): write scene times as VZ.G.bar(9) or VZ.G.beat(37), not 38.4.
-     bar(n) is a downbeat (the 重拍, every 4.251 s); beat(n) every 1.063 s; e8(n) every 0.531 s; all from 0.092 s.
-     Sections: bar 4 = 17.10 (lift → title), bar 18 = 76.62 (dip), bar 22 = 93.62 (lift → twist), bar 37 = 157.39 (end). */
+  /* The beat grid (references/beat.md): write scene times as VZ.G.bar(9) or VZ.G.beat(37), not 38.4.
+     bar(n) is a downbeat (the 重拍); beat(n) counts beats from bar 0 (beat(-1) is a pickup before it); half(n) is a half-bar, e8(n) an
+     eighth; fractions interpolate. beats(n) is a duration of n beats, snap(t, "bar" | "half" | "beat" | "e8") the nearest grid point,
+     index(t) the beat number of a time, S the sections.
+     With js/beats.js empty this is the campaign BGM: a beat every 1.063 s, a bar every 4.251 s, from 0.092 s; S.title = bar 4 = 17.10
+     (lift), S.dip = bar 18 = 76.62, S.twist = bar 22 = 93.62 (lift), S.end = bar 37 = 157.39 (the music stops).
+     For a song or any other track, scripts/song_map.py writes the beats measured in it into js/beats.js (references/song.md), and the
+     same calls read those. */
   VZ.G = (function () {
-    const E8 = 0.53142, B0 = 0.092, R = v => Math.round(v * 1000) / 1000;
-    const steps = { e8: E8, beat: 2 * E8, half: 4 * E8, bar: 8 * E8 };
+    const R = v => Math.round(v * 1000) / 1000, M = window.BEATS_PER_BAR || 4;
+    const raw = Array.isArray(window.BEATS) && window.BEATS.length > 1 ? window.BEATS : null, N = raw ? raw.length : 0;
+    const D = raw ? window.BEAT_DOWN || 0 : 0;
+    const P = raw ? raw.slice(1).map((b, i) => b - raw[i]).sort((a, b) => a - b)[(N - 1) >> 1] : 2 * 0.53142;
+    const B0 = raw ? raw[D] : 0.092;
+    const beat = n => {
+      if (!raw) return R(B0 + n * P);
+      const i = n + D;
+      if (i <= 0) return R(raw[0] + i * P);
+      if (i >= N - 1) return R(raw[N - 1] + (i - N + 1) * P);
+      const k = Math.floor(i);
+      return R(raw[k] + (i - k) * (raw[k + 1] - raw[k]));
+    };
+    const index = t => {
+      if (!raw) return (t - B0) / P;
+      if (t <= raw[0]) return (t - raw[0]) / P - D;
+      if (t >= raw[N - 1]) return N - 1 + (t - raw[N - 1]) / P - D;
+      let lo = 0, hi = N - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (raw[mid] <= t) lo = mid; else hi = mid; }
+      return lo + (t - raw[lo]) / (raw[lo + 1] - raw[lo]) - D;
+    };
+    const step = { e8: 0.5, beat: 1, half: M / 2, bar: M };
     return {
-      E8, BEAT: 2 * E8, BAR: 8 * E8, B0,
-      e8: n => R(B0 + n * E8), beat: n => R(B0 + n * 2 * E8), half: n => R(B0 + n * 4 * E8), bar: n => R(B0 + n * 8 * E8),
-      beats: n => R(n * 2 * E8),   // a duration of n beats
-      snap: (t, unit) => { const s = steps[unit || "beat"]; return R(B0 + Math.round((t - B0) / s) * s); },
+      BEAT: P, BAR: M * P, E8: P / 2, B0, M,
+      beat, bar: n => beat(M * n), half: n => beat((M / 2) * n), e8: n => beat(n / 2),
+      beats: n => R(n * P),   // a duration of n beats
+      index,
+      snap: (t, unit) => { const s = step[unit || "beat"]; return beat(Math.round(index(t) / s) * s); },
+      S: window.SECTIONS || (raw ? {} : { title: beat(4 * M), dip: beat(18 * M), twist: beat(22 * M), end: beat(37 * M) }),
     };
   })();
 
@@ -174,27 +202,65 @@
   };
 
   /* ---------- narration ---------- */
-  // groups: [{ t, out, pos, size, in, lines: [{ text, at, q }] }] ; [..] marks the keyword
+  // groups: [{ t, out, pos, size, in, fade, lines: [{ text, at, q, in, parts, sing, singAt }] }] ; [..] marks the keyword
   // in: entrance seconds (default 0.9, a soft blur-in). Use 0.35 for a line that should hit its beat (hook, concept, twist).
+  // fade: exit seconds, ending at out (default 0.55); sung lines that run into the next one use about 0.15.
+  // size: "hook" sets a line big and heavy. parts: [{ text, at }] stamps a line in word by word, each part on its own beat.
+  // sing (song mode, references/song.md): the line fills in as it is sung (karaoke). Either the film time of every sung character, as
+  // scripts/song_map.py writes them from the lyric alignment, or a duration in seconds from singAt (default: the line's at).
   VZ.narrate = function (tl, layer, groups) {
+    const kwHtml = s => s.replace(/\[([^\]]+)\]/g, '<span class="kw">$1</span>');
+    const kwOn = (kw, a) => {
+      tl.fromTo(kw, { "--kw": 0 }, { "--kw": 1, duration: 0.45, ease: "power2.out" }, a);
+      tl.fromTo(kw, { "--kw": 1 }, { "--kw": 0.55, duration: 0.9, ease: "sine.out", immediateRender: false }, a + 0.45);
+    };
     groups.forEach(gr => {
       const box = VZ.h("div", { class: "narr " + (gr.pos || "bottom") + " " + (gr.size || "") }, layer);
       if (gr.style) Object.assign(box.style, gr.style);
-      const lines = gr.lines.map(ln => {
-        const html = ln.text.replace(/\[([^\]]+)\]/g, '<span class="kw">$1</span>');
-        const el = VZ.h("div", { class: "ln" + (ln.q ? " q" : "") }, box, html);
-        return { el, at: ln.at === undefined ? gr.t : ln.at };
-      });
-      const din = gr.in || 0.9, k = din / 0.9;
-      lines.forEach(({ el, at }) => {
+      const din0 = gr.in || 0.9, all = [];
+      gr.lines.forEach(ln => {
+        const at = ln.at === undefined ? gr.t : ln.at, din = ln.in === undefined ? din0 : ln.in, k = din / 0.9;
+        const el = VZ.h("div", { class: "ln" + (ln.q ? " q" : "") }, box, ln.parts ? "" : kwHtml(ln.text));
+        all.push(el);
+        if (ln.parts) {
+          // the line's box fades up; each part lands on its beat with a small stamp
+          tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.out" }, at);
+          ln.parts.forEach(pt => {
+            const sp = VZ.h("span", { style: { display: "inline-block" } }, el, kwHtml(pt.text));
+            tl.fromTo(sp, { opacity: 0, scale: 1.18, filter: "blur(6px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: pt.in || 0.16, ease: "expo.out" }, pt.at);
+            sp.querySelectorAll(".kw").forEach(kw => kwOn(kw, pt.at + 0.1));
+          });
+          return;
+        }
         tl.fromTo(el, { opacity: 0, y: 16 * Math.min(1, k + 0.2), filter: `blur(${(10 * Math.min(1, k + 0.2)).toFixed(1)}px)` }, { opacity: 1, y: 0, filter: "blur(0px)", duration: din, ease: din < 0.6 ? "expo.out" : "power2.out" }, at);
-        el.querySelectorAll(".kw").forEach(kw => {
-          tl.fromTo(kw, { "--kw": 0 }, { "--kw": 1, duration: 0.45, ease: "power2.out" }, at + 0.35 * k);
-          tl.fromTo(kw, { "--kw": 1 }, { "--kw": 0.55, duration: 0.9, ease: "sine.out", immediateRender: false }, at + 0.35 * k + 0.45);
-        });
+        if (ln.sing) VZ.karaoke(tl, el, ln.sing, ln.singAt === undefined ? at : ln.singAt, kwOn);
+        else el.querySelectorAll(".kw").forEach(kw => kwOn(kw, at + 0.35 * k));
       });
-      tl.fromTo(lines.map(l => l.el), { opacity: 1, y: 0, filter: "blur(0px)" }, { opacity: 0, y: -6, filter: "blur(6px)", duration: 0.55, ease: "power1.in", immediateRender: false }, gr.out - 0.55);
+      const fade = gr.fade || 0.55;
+      tl.fromTo(all, { opacity: 1, y: 0, filter: "blur(0px)" }, { opacity: 0, y: -6, filter: "blur(6px)", duration: fade, ease: "power1.in", immediateRender: false }, gr.out - fade);
     });
+  };
+
+  /* Karaoke: one span per character; each sung character (not punctuation or space) turns from VZ.C.fg to VZ.C.sung, or to
+     VZ.C.accent inside a keyword, at its time, and a keyword glows as its first character is sung. If the times don't match the
+     sung characters one to one (the text was changed), the fill spreads evenly between the first and last time. */
+  VZ.UNSUNG = /[\s，。、；：？！“”‘’「」『』《》（）【】—…·,.;:?!"'()\-]/;
+  VZ.karaoke = function (tl, el, sing, from, kwOn) {
+    const chars = [];
+    const split = node => [...node.childNodes].forEach(nd => {
+      if (nd.nodeType !== 3) return split(nd);
+      const frag = document.createDocumentFragment();
+      [...nd.textContent].forEach(ch => { const sp = document.createElement("span"); sp.textContent = ch; frag.appendChild(sp); chars.push(sp); });
+      node.replaceChild(frag, nd);
+    });
+    split(el);
+    const sung = chars.filter(c => !VZ.UNSUNG.test(c.textContent)), n = sung.length;
+    if (!n) return;
+    const times = !Array.isArray(sing) ? sung.map((_, i) => from + (sing * i) / n)
+      : sing.length === n ? sing
+      : sung.map((_, i) => sing[0] + ((sing[sing.length - 1] - sing[0]) * i) / Math.max(1, n - 1));
+    sung.forEach((c, i) => tl.fromTo(c, { color: VZ.C.fg }, { color: c.closest(".kw") ? VZ.C.accent : VZ.C.sung, duration: 0.12, ease: "none" }, times[i]));
+    el.querySelectorAll(".kw").forEach(kw => { const first = sung.findIndex(c => kw.contains(c)); if (first >= 0) kwOn(kw, times[first]); });
   };
 
   /* Impact: a quick push of the whole scene and a slower settle (no bounce). Use on a target nothing else transforms. */

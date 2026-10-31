@@ -96,6 +96,8 @@ Score only candidates that pass all four gates. Use 1–5 per dimension.
 
 Rank by total. Break ties with 画面奇观, then 反转强度, because those two carried both finished episodes.
 
+For a song (`song.md` §2), add a seventh score, rap 适配: a list that splits into verses, a word to chant, numbers that land on beats, a first-person voice.
+
 ## 4. Topics are not tied to accounts
 
 When the user runs more than one account, the names are labels, not editorial lanes. Don't group, tag or score topics by account, and don't invent a lane for any of them. If the user later says which account a video is for, that is a publishing choice, not a topic constraint.
