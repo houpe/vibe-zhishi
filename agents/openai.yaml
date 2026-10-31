@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vibe 知识视频"
+  short_description: "选题、查证、卡点、代码成片、音效、审片和全平台发布包，做 Vibe知识大赏 风格的知识短片"
+  default_prompt: "使用 $vibe-zhishi，帮我做一期 Vibe知识大赏 知识视频。先给选题卡，等我选定后再查证和写文案。"
