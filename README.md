@@ -6,6 +6,12 @@ An agent skill for Claude Code that turns a topic into a finished, code-drawn Do
 
 从选题、查证、文案、三套视觉方向、17 秒开头试片，到 HyperFrames 全片、音效层、逐帧审片，再到六个平台的封面和文案，每一步都有可执行的规则、脚本和验收标准。作者用它做过《道·十层宇宙》《傅里叶变换》《落款》等多期成片。
 
+## 成片
+
+![九期成片的封面：道·十层宇宙、落款、傅里叶变换、联想、叹气、意义、五音、冬冬鼓、你是哪一型](docs/showcase.jpg)
+
+按时间顺序：《道·十层宇宙》《落款》《傅里叶变换》《联想》《叹气》《意义》《五音》《冬冬鼓》《你是哪一型》。封面是从成片里取干净帧，再加上标题和钩子句排出来的（`references/publish.md`）。前五期配活动 BGM，后四期配原创歌曲：《意义》是作者自己的歌，另外三首用 Suno 生成。
+
 ## 先试一句
 
 装好后，在 Claude Code 里说：
@@ -128,7 +134,8 @@ vibe-zhishi/
 │   ├── sfxlib.py, sfx_mix.py # 程序化拟音和 BGM 调内的乐器音；按提示表混成一条音效轨
 │   ├── render.sh, still.sh   # 用 FrameVelo 渲染；用无头 Chrome 截静帧
 │   └── validate.py           # 本仓库的静态检查
-└── assets/starter/           # 新一期的起步工程：index.html、js/、字体
+├── assets/starter/           # 新一期的起步工程：index.html、js/、字体
+└── docs/showcase.jpg         # README 里的九期封面
 ```
 
 ## 数据和证据范围
@@ -152,4 +159,5 @@ python3 scripts/validate.py
 
 - 本仓库原创的指令、脚本和起步工程按 [MIT License](LICENSE) 开源。
 - `assets/starter/assets/fonts/` 里的 IBM Plex Mono 按 SIL Open Font License 1.1 授权，见同目录的 `OFL.txt`。
+- `docs/showcase.jpg` 是作者九期视频的封面，只用来展示，不在 MIT 授权范围内。
 - BGM 和文中提到的视频归各自的权利人所有，仓库里都没有。references 里引用的别人的钩子句只是为了拆解结构；Skill 自己的规则就是"不要照搬原句"。
