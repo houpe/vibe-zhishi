@@ -18,11 +18,14 @@ cd <workspace>   # the folder that holds .claude/skills/vibe-zhishi and videos/
 npx --yes hyperframes@0.8.183 init "videos/<slug>" --non-interactive --example=blank --skill=general-video
 S=.claude/skills/vibe-zhishi/assets/starter
 command cp -Rf $S/js $S/assets "videos/<slug>/" && command cp -f $S/index.html "videos/<slug>/index.html"
-command cp -f /path/to/bgm.m4a "videos/<slug>/assets/bgm.m4a"   # the campaign BGM, not bundled (SKILL.md, "The format")
+command cp -f .claude/skills/vibe-zhishi/assets/bgm-clean.wav "videos/<slug>/assets/bgm.wav"   # the bundled clean BGM; its downbeats: assets/beats-clean.json
 (cd "videos/<slug>" && npm pkg set 'scripts.render:fast=sh ../../.claude/skills/vibe-zhishi/scripts/render.sh .')
 ```
 
 - `init` can take a few minutes; run it in the background if needed.
+- **Before writing any scene time**: open `assets/beats-clean.json`, list the downbeats (76 of them, 112.82 BPM), and take every scene cut, title ink and key action from that table. Never write a cut time by hand. For a film longer than 160 s, loop the track: pass 2's downbeats are pass 1 + 160.052 s.
+- **Every key action gets a synthesised sound** whose timbre suits the picture (`sound.md`, `scripts/sfxlib.py` → `sound/cues.json` → `assets/sfx-mix.wav`), not the BGM alone.
+
 - Before the first render-affecting command, run `npx hyperframes@latest upgrade --project . --check` to see whether the pinned version is behind.
 - Write these into the project as you go:
   - `BRIEF.md` (workflow general-video, flow companion, destination douyin, 1920x1080, zh, ~160s, narration no)

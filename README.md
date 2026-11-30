@@ -99,9 +99,9 @@ python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/inst
 
 ## 关于 BGM
 
-仓库里不含任何音乐。这个格式默认使用 Vibe知识大赏 活动的通用 BGM：《We Never (Remix)》（若如初见，Hi Noise / 秋成），观众叫它「开智小曲」。它的节拍网格是一拍 1.0628 秒、从 0.092 秒起，写在 `assets/starter/js/lib.js` 的 `VZ.G` 和 `scripts/beat_grid.py` 里。
+仓库里带 Vibe知识大赏 活动通用 BGM《We Never (Remix)》（若如初见，Hi Noise / 秋成，观众叫它「开智小曲」）的**纯净版**：`assets/bgm-clean.wav`（160.05 s，112.82 BPM，无人声），实测拍点在 `assets/beats-clean.json`（302 拍 / 76 个重拍）。它的网格是一拍 1.0628 秒、从 0.092 秒起，写在 `assets/starter/js/lib.js` 的 `VZ.G` 和 `scripts/beat_grid.py` 里。
 
-- 预览和导出时，把一份你有权使用的音频放到 `videos/<slug>/assets/bgm.m4a`。
+- 预览和导出时：`cp .claude/skills/vibe-zhishi/assets/bgm-clean.wav videos/<slug>/assets/bgm.wav`，再 `python3 -c "import json;d=json.load(open('.claude/skills/vibe-zhishi/assets/beats-clean.json'));print(d['bpm'],d['downbeats'][:20])"` 把重拍表打出来，所有切换时间从表里取。片长超过 160 s 时把音轨循环，第二遍的重拍 = 第一遍 + 160.052 s。
 - 在抖音、快手、视频号发布时，上传只带音效的版本，打开原声，再从平台音乐库选这首歌，从 0 秒开始（`references/sound.md` §6）。
 - 换别的歌：用 `scripts/song_map.py` 测出这首歌的节拍，写进 `js/beats.js`，起步工程的 `VZ.G` 就改按它计时，代码里的 `bar(n)`、`beat(n)` 不用动。拍子不稳的歌也能测。
 - 歌曲模式不用活动 BGM：歌是为这一期写的，所有平台都上传完整版，不用去音乐库挑歌。Suno 免费版生成的歌不归你所有，不能商用。
